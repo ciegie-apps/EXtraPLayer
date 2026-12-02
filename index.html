@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXtraPLayer — Plex Music Player with Metadata Editing</title>
+  <meta name="description"
+    content="EXtraPLayer is a player for your Plex Media Server — built for metadata editing of albums and tracks while playing" />
+  <meta name="keywords"
+    content="EXtraPLayer, Plex, Plex Music Player, iOS, CarPlay, Crossfade, Autoplay, Metadata editing, tag editing, Plexamp alternative" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="EXtraPLayer" />
+  <meta name="theme-color" content="#3172A8" />
+  <link rel="icon" type="image/png" href="pics/icon.png" />
+  <link rel="apple-touch-icon" href="pics/icon.png" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="EXtraPLayer — Plex Music Player built for Metadata Editing" />
+  <meta property="og:description"
+    content="Stream your Plex music library on iPhone, iPad, and CarPlay with crossfade, smart Autoplay, and edit album and track metadata right in the app." />
+  <meta property="og:image" content="pics/appstoreheader.jpg" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EXtraPLayer — Plex Music Player with metadata editing" />
+  <meta name="twitter:description" content="Music player for your Plex Media Server - Play and Edit" />
+  <meta name="twitter:image" content="pics/appstoreheader.jpg" />
+
+  <!-- Structured Data for Google Search Bot (SoftwareApplication) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "EXtraPLayer",
+    "operatingSystem": "iOS, iPadOS",
+    "applicationCategory": "MusicApplication",
+    "description": "Music player for Plex Media Server built for metadata editing, with crossfade and Autoplay.",
+    "softwareRequirements": "iOS 17.0 or later",
+    "featureList": [
+      "Native iOS & Apple CarPlay playback",
+      "Crossfading",
+      "Smart Autoplay with filtering options",
+      "In-app editing of genres, moods and ratings",
+      "Displays infos on track paths, ratingKey and more"
+    ]
+  }
+  </script>
+
+  <style>
+    /* -------------------------------------------------------------
+       THEME & COLOR VARIABLES
+       Try: #3172A8 (medium blue), #2967A0 (deep blue), #e88e09 (orange)
+    ------------------------------------------------------------- */
+    :root,
+    [data-theme="dark-blue"] {
+      --bg-primary: #3172A8;
+      --bg-darker: #1d4a70;
+      --bg-deep: #102a42;
+      --bg-radial: #4589c2;
+      --nav-bg: rgba(49, 114, 168, 0.88);
+      --hero-fade: rgba(49, 114, 168, 0.95);
+      --hero-fade-top: rgba(49, 114, 168, 0.05);
+      --hero-fade-mid: rgba(49, 114, 168, 0.15);
+      --bg-card: rgba(10, 26, 46, 0.42);
+      --bg-card-hover: rgba(10, 26, 46, 0.58);
+      --border-color: rgba(255, 255, 255, 0.16);
+      --border-hover: rgba(255, 255, 255, 0.32);
+      --text-main: #f4f8fc;
+      --text-muted: #cde1f2;
+      --accent-blue: #7dd3fc;
+      --accent-cyan: #bae6fd;
+      --accent-teal: #2dd4bf;
+      --accent-amber: #fbbf24;
+      --max-width: 1140px;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-soft: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    /*
+    [data-theme="light-blue"] {
+      --bg-primary: #2967A0;
+      --bg-darker: #19446b;
+      --bg-deep: #0d263d;
+      --bg-radial: #3b7cb8;
+      --nav-bg: rgba(41, 103, 160, 0.88);
+      --hero-fade: rgba(41, 103, 160, 0.95);
+      --hero-fade-top: rgba(41, 103, 160, 0.05);
+      --hero-fade-mid: rgba(41, 103, 160, 0.15);
+      --text-main: #f4f8fc;
+      --text-muted: #c8dff2;
+      --accent-blue: #7dd3fc;
+      --accent-cyan: #bae6fd;
+    }
+
+    [data-theme="orange"] {
+      --bg-primary: #e88e09;
+      --bg-darker: #9e5a04;
+      --bg-deep: #4a2702;
+      --bg-radial: #f5a623;
+      --nav-bg: rgba(232, 142, 9, 0.88);
+      --hero-fade: rgba(232, 142, 9, 0.95);
+      --hero-fade-top: rgba(232, 142, 9, 0.05);
+      --hero-fade-mid: rgba(232, 142, 9, 0.15);
+      --bg-card: rgba(0, 0, 0, 0.18);
+      --bg-card-hover: rgba(0, 0, 0, 0.26);
+      --text-main: #fffaf2;
+      --text-muted: #fde8c8;
+      --accent-blue: #ffffff;
+      --accent-cyan: #fef3c7;
+    }
+    */
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(circle at 50% 0%, var(--bg-radial) 0%, transparent 65%),
+        linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-darker) 60%, var(--bg-deep) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    a:hover {
+      color: var(--accent-cyan);
+    }
+
+    /* -------------------------------------------------------------
+       NAVIGATION
+    ------------------------------------------------------------- */
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1.5rem;
+    }
+
+    .nav-container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .nav-brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    .btn-nav-download {
+      background: #ffffff;
+      color: #0c3345 !important;
+      padding: 0.45rem 1rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-nav-download:hover {
+      background: #e0f2fe;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    /* -------------------------------------------------------------
+       HEADER / HERO SECTION
+    ------------------------------------------------------------- */
+    .hero-header {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 1.5rem;
+    }
+
+    .hero-image-wrapper {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      position: relative;
+    }
+
+    .hero-image-container {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-color);
+      background-color: var(--bg-primary);
+    }
+
+    .hero-image {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    /* Soft bottom blend to transition smoothly into page content */
+    .hero-image-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, var(--hero-fade-top) 0%, var(--hero-fade-mid) 75%, var(--hero-fade) 100%);
+    }
+
+    /* Temporary color-picker pills for testing #3172A8, #2967A0, #e88e09 */
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.45rem;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border-color);
+    }
+
+    .theme-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-dot:hover,
+    .theme-dot.is-active {
+      transform: scale(1.15);
+      border-color: #ffffff;
+    }
+
+    .hero-caption {
+      margin-top: 2rem;
+      padding: 0 1.5rem;
+      max-width: 780px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.95rem;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--accent-cyan);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 50%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-description {
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.75rem;
+    }
+
+    /* -------------------------------------------------------------
+       MAIN CONTENT CONTAINER
+    ------------------------------------------------------------- */
+    .page-container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 3rem 1.5rem 6rem;
+    }
+
+    .section-block {
+      margin-top: 5rem;
+      scroll-margin-top: 6rem;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 3rem;
+    }
+
+    .section-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* -------------------------------------------------------------
+       SECTION A: WHAT IS EXtraPLayer
+    ------------------------------------------------------------- */
+    .about-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.75rem;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-card::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .about-lead {
+      font-size: 1.15rem;
+      color: #e2f1f8;
+      margin-bottom: 1.25rem;
+      font-weight: 500;
+      line-height: 1.7;
+    }
+
+    .about-text {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 1.75rem;
+      line-height: 1.75;
+    }
+
+    .about-highlights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .highlight-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .highlight-icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+    }
+
+    .highlight-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+
+    .highlight-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* -------------------------------------------------------------
+       SECTION B: FEATURES
+    ------------------------------------------------------------- */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      outline: none;
+    }
+
+    .feature-card:hover,
+    .feature-card:focus-visible {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: var(--accent-blue);
+      box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .feature-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .feature-more {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .feature-card:hover .feature-more {
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    /* -------------------------------------------------------------
+       FEATURE DETAIL MODAL
+    ------------------------------------------------------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(3, 18, 26, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal-dialog {
+      background: linear-gradient(165deg, #104861 0%, #092c3c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-lg);
+      max-width: 940px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.75);
+      animation: modalSlideUp 0.22s ease-out;
+    }
+
+    @keyframes modalSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(5, 26, 36, 0.45);
+      flex-shrink: 0;
+    }
+
+    .modal-topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .modal-tag-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-color);
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: scale(1.06);
+    }
+
+    .modal-body {
+      padding: 1.75rem;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: minmax(240px, 340px) 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* -Bildcontainer, optimiert für 3:4-optimal 600-800, Collage möglich */
+    .modal-media {
+      background: rgba(5, 26, 36, 0.65);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+    }
+
+    .modal-media img {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 460px;
+      border-radius: 14px;
+      display: block;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-media.has-collage img {
+      width: auto;
+      max-width: 72%;
+      height: auto;
+      max-height: 310px;
+      border-radius: 14px;
+      transition: transform 0.2s ease;
+    }
+
+    .modal-media.has-collage #modal-img {
+      align-self: flex-start;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+    }
+
+    .modal-media.has-collage #modal-img:hover {
+      z-index: 3;
+      transform: translateY(-2px);
+    }
+
+    .modal-media.has-collage #modal-img-2 {
+      align-self: flex-end;
+      position: relative;
+      margin-top: -26%;
+      z-index: 2;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+    }
+
+    .modal-media.has-collage #modal-img-2:hover {
+      transform: translateY(-2px);
+    }
+
+    .modal-media-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      gap: 0.5rem;
+    }
+
+    .modal-info h4 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-info p {
+      white-space: pre-line;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .modal-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .modal-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.92rem;
+      color: #e2f1f8;
+    }
+
+    .modal-bullets li::before {
+      content: "✓";
+      color: var(--accent-cyan);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.95rem 1.5rem;
+      border-top: 1px solid var(--border-color);
+      background: rgba(5, 26, 36, 0.45);
+      flex-shrink: 0;
+    }
+
+    .modal-nav-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-color);
+      color: #ffffff;
+      padding: 0.45rem 0.95rem;
+      border-radius: 9999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .modal-nav-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-blue);
+    }
+
+    .modal-counter {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .modal-backdrop {
+        padding: 0.65rem;
+        align-items: flex-end;
+      }
+
+      .modal-dialog {
+        max-height: 92vh;
+        border-radius: 18px;
+      }
+
+      .modal-body {
+        grid-template-columns: 1fr;
+        padding: 1.25rem;
+        gap: 1.25rem;
+      }
+
+      .modal-media img {
+        max-height: 320px;
+      }
+    }
+
+    .feature-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .feature-icon-wrapper {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .icon-blue {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .icon-emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .icon-purple {
+      background: rgba(168, 85, 247, 0.15);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+    }
+
+    .icon-amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    .icon-rose {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.28);
+    }
+
+    .icon-cyan {
+      background: rgba(6, 182, 212, 0.15);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.28);
+    }
+
+    .feature-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-body {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin-bottom: 1.25rem;
+    }
+
+    .feature-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-cyan);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* -------------------------------------------------------------
+       SECTION C: FAQ (ACCORDION)
+    ------------------------------------------------------------- */
+    .faq-container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .faq-item:hover {
+      border-color: var(--border-hover);
+    }
+
+    .faq-item[open] {
+      background: var(--bg-card);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .faq-question {
+      padding: 1.25rem 1.5rem;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .faq-question::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-icon-arrow {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent-blue);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      transition: transform 0.25s ease;
+    }
+
+    .faq-item[open] .faq-icon-arrow {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      background: transparent;
+      padding: 0 1.5rem 1.35rem;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 1rem;
+    }
+
+    /* -------------------------------------------------------------
+       SECTION D: DOWNLOAD ON THE APP STORE (CTA)
+    ------------------------------------------------------------- */
+    .download-banner {
+      background: linear-gradient(135deg, rgba(10, 26, 46, 0.52) 0%, rgba(13, 46, 70, 0.58) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 4rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .download-banner::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .download-title {
+      font-size: clamp(2rem, 3.8vw, 2.8rem);
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.025em;
+    }
+
+    .download-subtitle {
+      font-size: 1.15rem;
+      color: #c9e4f3;
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.6;
+    }
+
+    .app-store-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: #000000;
+      color: #ffffff;
+      padding: 0.85rem 1.75rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .app-store-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      border-color: rgba(255, 255, 255, 0.65);
+      color: #ffffff;
+    }
+
+    .app-store-apple-logo {
+      width: 32px;
+      height: 32px;
+      fill: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .app-store-text-group {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+
+    .app-store-subtext {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+      line-height: 1;
+      margin-bottom: 0.2rem;
+    }
+
+    .app-store-maintext {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .download-meta {
+      margin-top: 1.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* -------------------------------------------------------------
+       FOOTER
+    ------------------------------------------------------------- */
+    .site-footer {
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-deep);
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .footer-content {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .footer-disclaimer {
+      max-width: 700px;
+      font-size: 0.78rem;
+      opacity: 0.75;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- -------------------------------------------------------------
+       STICKY TOP NAVIGATION
+  ------------------------------------------------------------- -->
+  <nav class="nav-bar">
+    <div class="nav-container">
+      <a href="#" class="nav-brand">
+        <img src="pics/icon.png" alt="EXtraPLayer Icon" class="nav-brand-icon" />
+        <span>EXtraPLayer</span>
+      </a>
+      <!--
+      <div class="theme-switcher" aria-label="Color theme preview">
+        <button type="button" class="theme-dot is-active" data-set-theme="dark-blue" title="#3172A8 (Darker Blue)"
+          style="background:#3172A8;"></button>
+        <button type="button" class="theme-dot" data-set-theme="light-blue" title="#2967A0 (Deep Blue)"
+          style="background:#2967A0;"></button>
+        <button type="button" class="theme-dot" data-set-theme="orange" title="#e88e09 (Orange)"
+          style="background:#e88e09;"></button>
+      </div>
+      -->
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li>
+          <a href="#download" class="btn-nav-download">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- -------------------------------------------------------------
+       HERO & HEADER BANNER
+  ------------------------------------------------------------- -->
+  <header class="hero-header">
+    <div class="hero-image-wrapper">
+      <div class="hero-image-container">
+        <img src="pics/appstoreheader.jpg" alt="EXtraPLayer — App Store Header Banner" class="hero-image"
+          loading="eager" />
+        <div class="hero-image-overlay"></div>
+      </div>
+    </div>
+    <br>
+
+    <h1 class="hero-title">
+      Music & <span>Tags</span>, Everywhere
+    </h1>
+    <p class="hero-description">
+      EXtraPLayer is the Plex music player with tag editing support for iPhone and iPad — built for improving your
+      collection while enjoying your music.
+    </p>
+  </header>
+
+  <!-- -------------------------------------------------------------
+       MAIN CONTENT CONTAINER
+  ------------------------------------------------------------- -->
+  <main class="page-container">
+
+    <!-- -----------------------------------------------------------
+         SECTION A: WHAT IS EXTRAPLAYER
+    ------------------------------------------------------------ -->
+    <section id="about" class="section-block">
+      <div class="section-header">
+        <span class="section-tag">Overview</span>
+        <h2 class="section-title">What is EXtraPLayer?</h2>
+        <p class="section-subtitle">
+          EXtraPlayer is our passion project. A Plex player with all the convenience of a modern music player, plus
+          something extra for
+          curating your music library: Album and track tags are displayed, and many of them can be edited right in the
+          app.
+        </p>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------
+         SECTION B: FEATURES
+    ------------------------------------------------------------ -->
+    <section id="features" class="section-block">
+      <div class="section-header">
+        <span class="section-tag">Features</span>
+        <h2 class="section-title">What makes EXtraPLayer special?</h2>
+        <p class="section-subtitle">
+          EXtraPlayer has the obvious you expect from a player: It plays lossless and lossy audio files, has crossfading
+          options and transcodes on a mobile network.
+          The music continues with Autoplay. CarPlay is on board.
+        </p>
+        <h3 class="section-title">But there is more...</h3>
+      </div>
+      <div class="features-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card" role="button" tabindex="0" data-feature="0" aria-label="Autoplay Filtering">
+          <div>
+            <div class="feature-header">
+              <div class="feature-icon-wrapper icon-blue">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z">
+                  </path>
+                </svg>
+              </div>
+              <h3 class="feature-title">Autoplay Filtering</h3>
+            </div>
+            <p class="feature-body">
+              Autoplay uses Plex's sonic analysis functionality and continues playing similar tracks if the playlist or
+              album has ended. On top, you can apply filters to
+              enhance
+              your listening pleasure even further.
+            </p>
+          </div>
+          <div class="feature-footer">
+            <span class="feature-more">Details &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card" role="button" tabindex="0" data-feature="1" aria-label="Seamless Wi-Fi to 5G details">
+          <div>
+            <div class="feature-header">
+              <div class="feature-icon-wrapper icon-cyan">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect>
+                  <path d="M12 18h.01"></path>
+                </svg>
+              </div>
+              <h3 class="feature-title">Personalized Screens at Home and in the Car</h3>
+            </div>
+            <p class="feature-body">
+              Personalize your Home and Carplay screens and pin your favorite playlists.
+            </p>
+          </div>
+          <div class="feature-footer">
+            <span class="feature-more">Details &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card" role="button" tabindex="0" data-feature="2" aria-label="Discover Comp-only Artists">
+          <div>
+            <div class="feature-header">
+              <div class="feature-icon-wrapper icon-emerald">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <h3 class="feature-title">Discover Comp-only Artists</h3>
+            </div>
+            <p class="feature-body">
+              Out of the box, plex just knows about an artist if the library includes one of the artist's albums.
+              EXtraPlayer goes further.
+            </p>
+          </div>
+          <div class="feature-footer">
+            <span class="feature-more">Details &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="feature-card" role="button" tabindex="0" data-feature="3" aria-label="Duplicate Control">
+          <div>
+            <div class="feature-header">
+              <div class="feature-icon-wrapper icon-purple">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m12 15 2 2 4-4"></path>
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+              </div>
+              <h3 class="feature-title">Duplicate Control</h3>
+            </div>
+            <p class="feature-body">
+              EXtraPlayer can keep those duplicates out of the way. Never listen to the same song twice on Autoplay or
+              in a smart playlist.
+            </p>
+          </div>
+          <div class="feature-footer">
+            <span class="feature-more">Details &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="feature-card" role="button" tabindex="0" data-feature="4" aria-label="Tag Discovery and Editing">
+          <div>
+            <div class="feature-header">
+              <div class="feature-icon-wrapper icon-amber">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"></path>
+                  <path d="M7 7h.01"></path>
+                </svg>
+              </div>
+              <h3 class="feature-title">Tag Discovery and Editing</h3>
+            </div>
+            <p class="feature-body">
+              Discover and edit track and album details including ratings, genres, track moods right inside the player.
+            </p>
+          </div>
+          <div class="feature-footer">
+            <span class="feature-more">Details &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="feature-card" role="button" tabindex="0" data-feature="5" aria-label="Little Things">
+          <div>
+            <div class="feature-header">
+              <div class="feature-icon-wrapper icon-rose">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                </svg>
+              </div>
+              <h3 class="feature-title">Little Things</h3>
+            </div>
+            <p class="feature-body">
+              Track Radio. Scrobbling. Change the order of your playlist. And more.
+            </p>
+          </div>
+          <div class="feature-footer">
+            <span class="feature-more">Details &rarr;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------
+         SECTION C: FAQ
+    ------------------------------------------------------------ -->
+    <section id="faq" class="section-block">
+      <div class="section-header">
+        <span class="section-tag">Questions & Answers</span>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <p class="section-subtitle">
+        </p>
+      </div>
+
+      <div class="faq-container">
+        <!-- FAQ 1 -->
+        <details class="faq-item">
+          <summary class="faq-question">
+            <span>Can I safely use this app with my Plex Media Server?</span>
+            <svg class="faq-icon-arrow" viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="faq-answer">
+            <p>
+              <strong>Yes.</strong> EXtraPLayer uses the official Plex protocol to link to your server. It stores
+              credentials and configurations purely on your own device (local storage). There is no other server than
+              your own plex server involved.
+              <br>To revoke the authorization token used by this app at any time, log in to your Plex Web App
+              (https://app.plex.tv), go to Settings &rarr; Authorized Devices, locate "EXtraPLayer", and click the red
+              "X" (Remove) next to it. This permanently invalidates the token. You would need to reauthenticate to use
+              this app again.
+            </p>
+          </div>
+        </details>
+
+
+        <!-- FAQ 2 -->
+        <details class="faq-item">
+          <summary class="faq-question">
+            <span>Does it work for managed users and shared guests?</span>
+            <svg class="faq-icon-arrow" viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="faq-answer">
+            <p>
+              Yes. Every user with access to the Plex server can play from accessible libraries. However, Plex services
+              differ depending on your setup. Metadata are only fully accessible
+              for Plex pass owners. Features like Autoplay require Sonic analysis which require an intel or apple
+              silicon cpu. See Plex support pages for details.
+            </p>
+          </div>
+        </details>
+
+        <!-- FAQ 3 -->
+        <details class="faq-item">
+          <summary class="faq-question">
+            <span>How to control duplicates?</span>
+            <svg class="faq-icon-arrow" viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="faq-answer">
+            <p>
+              In most libraries you'll find duplicates of the same recordings, for example on a regular album and a
+              Greatest Hits compilation. Plex identifies them as identical recordings and applies the same rating to all
+              of them.<br>
+              However, this also means that the same track can show up two or even three times in Smart Playlists and in
+              track radios or Autoplay.<br>
+              Unfortunately, there's no built-in way to prevent this. Many users simply delete the duplicates. If you
+              want to keep your albums intact, one workaround is to tag duplicate tracks with the mood tag "duplicate"
+              and filter them out of your playlists and queues with a rule.<br>
+              This requires some preparation, for example by running a script to tag your music library accordingly.
+              We'll soon make a sample Python script available on our GitHub page that you can adapt to your own
+              setup. Alternatively, you can gradually add these tags using the player in this app.<br>
+              EXtraPlayer filters duplicates in a queue automatically. For smart playlists, simply add a rule to filter
+              those unwanted tracks.<br>
+              One limitation: Plex only allows server owners to edit mood tags.
+            </p>
+          </div>
+        </details>
+
+        <!-- FAQ 4 -->
+        <details class="faq-item">
+          <summary class="faq-question">
+            <span>What is MetahelperFP Grouping?</span>
+            <svg class="faq-icon-arrow" viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="faq-answer">
+            <p>
+              Over time, many libraries include more and more playlists. Some are the user's go-to playlists, some are
+              used only at specific
+              times of the year, for example Christmas playlists, some are one-off playlists to be deleted after the
+              first listen. <br>
+              Plex displays all these playlist in the same category. There is no nesting of playlist folders known from
+              some streaming services. <br>
+              However, you can use a hidden feature in Plex to show a different order without changing the titles of the
+              playlists. MetahelperFP
+              is an app by CiegieApps which provides a convenient way to manage your playlists, have your favorite
+              playlist first and the Christmas
+              playlist last most time of the year. EXtraPLayer recognizes this as your default sorting<br>
+              See the <a href=https://ciegie-apps.github.io/MetahelperFP />MetahelperFP info pages</a> for more details.
+          </div>
+        </details>
+
+        <!-- FAQ 5 -->
+        <details class="faq-item">
+          <summary class="faq-question">
+            <span>Is EXtraPLayer really free?</span>
+            <svg class="faq-icon-arrow" viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="faq-answer">
+            <p>
+              Yes. EXtraPLayer is a passion project and completely free. If you like it, please leave a 5-star-review on
+              the
+              App Store and tell others.
+              <br>You can support future developments by buying us a coffee from within the setup page.
+            </p>
+          </div>
+        </details>
+        <!-- FAQ 6 -->
+        <details class="faq-item">
+          <summary class="faq-question">
+            <span>Which devices and operating systems are supported?</span>
+            <svg class="faq-icon-arrow" viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="faq-answer">
+            <p>
+              EXtraPLayer is developed for iPhone and
+              iPad running iOS 17 and later, but it will also work on macs with silicon chips.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <!-- -----------------------------------------------------------
+         SECTION D: DOWNLOAD ON THE APP STORE
+    ------------------------------------------------------------ -->
+    <section id="download" class="section-block">
+      <div class="download-banner">
+        <p class="download-subtitle">
+          Stream your Plex music library on iPhone, iPad, Apple Carplay, and Apple Watch.
+        </p>
+
+        <a href="https://apps.apple.com/us/app/extraplayer/id6806658060?itscg=30200&itsct=apps_box_badge&mttnsubad=6806658060"
+          style="display: inline-block;">
+          <img
+            src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us?releaseDate=1793923200"
+            alt="Im App Store laden" style="width: 244px; height: 82px; vertical-align: middle; object-fit: contain;" />
+        </a>
+
+        <div class="download-meta">
+          <span>Requires iOS 17 or later • Designed for iPhone, iPad, and Apple CarPlay.</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- -------------------------------------------------------------
+       FOOTER
+  ------------------------------------------------------------- -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <ul class="footer-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <p class="footer-disclaimer">
+        Plex is a registered trademark of Plex GmbH. EXtraPLayer is an independent client application and is not
+        affiliated with, endorsed, or sponsored by Plex GmbH or Apple Inc.
+      </p>
+      <p>&copy; 2026 CieGieApps - EXtraPLayer. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- -------------------------------------------------------------
+       FEATURE DETAIL MODAL
+  ------------------------------------------------------------- -->
+  <div id="feature-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-topbar">
+        <div class="modal-topbar-title">
+          <span id="modal-title">Feature Title</span>
+          <span id="modal-tag" class="modal-tag-pill">Category</span>
+        </div>
+        <button id="modal-close" class="modal-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="modal-media" class="modal-media">
+          <img id="modal-img" src="" alt="" />
+          <img id="modal-img-2" src="" alt="" style="display: none;" />
+          <div id="modal-img-fallback" class="modal-media-fallback">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span id="modal-img-path-label">Preview image</span>
+          </div>
+        </div>
+
+        <div class="modal-info">
+          <h4 id="modal-subtitle">Detailed Overview</h4>
+          <p id="modal-p1"></p>
+          <p id="modal-p2"></p>
+          <ul id="modal-bullets" class="modal-bullets"></ul>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="modal-prev" class="modal-nav-btn" type="button">&larr; Previous</button>
+        <span id="modal-counter" class="modal-counter">1 / 6</span>
+        <button id="modal-next" class="modal-nav-btn" type="button">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const FEATURES = [
+        {
+          title: "Autoplay",
+          tag: "'Don't stop the music'",
+          image: "pics/autoplay.jpg",
+          subtitle: "Enhanced Autoplay with Filters",
+          p1: "Continue Listening after your playlist or album has ended with Autoplay. Apply a filter to play only unplayed or songs not listened to for a specified time.",
+          p2: "Setting to unplayed or to songs not listened to for a longer time ensures that you always have something new to listen to.",
+          bullets: [
+            "Continuous music flow.",
+            "Discover hidden gems in your library."
+          ]
+        },
+        {
+          title: "Personalized Screens",
+          tag: "'Home is where the Heart is'",
+          image: "pics/homepage.jpg",
+          image2: "pics/carplay.jpg",
+          subtitle: "The view you want at home and in the car",
+          p1: "Pin your favorite playlists or collections to the Home screen in the order you like best.",
+          p2: "In CarPlay, choose your preferred layout for playlists and rating stars",
+          bullets: [
+            "Your favorites are always just one tap away.",
+            "Decide which and how many playlists to display.",
+            "Layout choice for rating stars in CarPlay."
+          ]
+        },
+        {
+          title: "Discover Compilation-only Artists",
+          tag: "'So glad to see you again'",
+          image: "pics/similarartists.jpg",
+          subtitle: "Enjoy the depths of your library",
+          p1: "ExtraPlayer allows to search for album and track artists and their music alike.",
+          p2: "Similar Artists view can include not only album artists but also those just present in compilations and even recommendations.",
+          bullets: [
+            "Similar Artists view with Album Artists, all artists in a library including those in compilations only, and Recommendations.",
+            "Configurable.",
+            "A journey through your library."
+          ]
+        },
+        {
+          title: "Duplicate Control",
+          tag: "'Double Trouble'",
+          image: "pics/dedupe.jpg",
+          subtitle: "Take control of duplicates in your library",
+          p1: "Tracks tagged as duplicates are filtered out from Autoplay. If not yet tagged, set the tags within EXtraPlayer, so that a duplicate will never come up again.",
+          p2: "See the FAQ for details on availabilty and requirements.",
+          bullets: [
+            "Autoplay without duplicates.",
+            "Use tags set externally or set them live in the player.",
+            "Works for smart playlists too."
+          ]
+        },
+        {
+          title: "Tag Discovery and Editing",
+          tag: "'Tag am Meer'",
+          image: "pics/tracktags.jpg",
+          image2: "pics/albumdetails.jpg",
+          subtitle: "Discover and Edit metadata while listening",
+          p1: "Track tags may include track rating, track genres, release year, play count, last time played, path, ratingKey and moods.",
+          p2: "Album tags may include rating, album genres, in a collection, album ratingKey.",
+          bullets: [
+            "TagEditor for most of track and album tags.",
+            "Quick identification of tracks and albums with filepaths and ratingKeys.",
+            "Use release year for timeline based playlists."
+          ]
+        },
+        {
+          title: "The Little Things",
+          tag: "'What a Difference a Day makes'",
+          image: "pics/scrobbling.jpg",
+          image2: "pics/trackradio.jpg",
+          subtitle: "",
+          p1: "Play track radio from any track. Add a track to a playlist. Scrobble to Last.fm or ListenBrainz. Remove an album from collection.",
+          p2: "Sort playlists by title, last added first, first added first. Intelligent shuffle. Support for MetahelperFP Grouping of your playlists.",
+          bullets: [
+            "Intelligent Shuffle avoids clusters of tracks of the same artist.",
+            "Your choice: Scrobble to Last.fm or Listenbrainz.",
+            "Playlists view displays playlists in the sequence you like, including Grouping (see FAQ)"
+          ]
+        }
+      ];
+
+      const modal = document.getElementById("feature-modal");
+      const modalTitle = document.getElementById("modal-title");
+      const modalTag = document.getElementById("modal-tag");
+      const modalMedia = document.getElementById("modal-media");
+      const modalImg = document.getElementById("modal-img");
+      const modalImg2 = document.getElementById("modal-img-2");
+      const modalFallback = document.getElementById("modal-img-fallback");
+      const modalImgPathLabel = document.getElementById("modal-img-path-label");
+      const modalSubtitle = document.getElementById("modal-subtitle");
+      const modalP1 = document.getElementById("modal-p1");
+      const modalP2 = document.getElementById("modal-p2");
+      const modalBullets = document.getElementById("modal-bullets");
+      const modalCounter = document.getElementById("modal-counter");
+      const closeBtn = document.getElementById("modal-close");
+      const prevBtn = document.getElementById("modal-prev");
+      const nextBtn = document.getElementById("modal-next");
+
+      let currentIndex = 0;
+      let lastTrigger = null;
+
+      function renderFeature(index) {
+        currentIndex = (index + FEATURES.length) % FEATURES.length;
+        const item = FEATURES[currentIndex];
+
+        modalTitle.textContent = item.title;
+        modalTag.textContent = item.tag;
+        modalSubtitle.textContent = item.subtitle;
+        modalP1.textContent = item.p1;
+        modalP2.textContent = item.p2;
+        modalCounter.textContent = (currentIndex + 1) + " / " + FEATURES.length;
+
+        if (!item.image) {
+          modalImg.style.display = "none";
+          modalImg.src = "";
+          modalFallback.style.display = "flex";
+          modalImgPathLabel.textContent = "Preview image coming soon";
+        } else {
+          modalImg.style.display = "block";
+          modalFallback.style.display = "none";
+          modalImg.src = item.image;
+          modalImg.alt = item.title + " preview";
+          modalImgPathLabel.textContent = "Image: " + item.image;
+        }
+
+        modalImg.onerror = function () {
+          modalImg.style.display = "none";
+          if (!item.image2) {
+            modalFallback.style.display = "flex";
+          }
+        };
+
+        if (item.image2) {
+          modalMedia.classList.add("has-collage");
+          modalImg2.style.display = "block";
+          modalImg2.src = item.image2;
+          modalImg2.alt = item.title + " preview 2";
+          modalImg2.onerror = function () {
+            modalImg2.style.display = "none";
+            modalMedia.classList.remove("has-collage");
+          };
+        } else {
+          modalMedia.classList.remove("has-collage");
+          modalImg2.style.display = "none";
+          modalImg2.src = "";
+        }
+
+        modalBullets.innerHTML = "";
+        item.bullets.forEach(function (text) {
+          const li = document.createElement("li");
+          li.textContent = text;
+          modalBullets.appendChild(li);
+        });
+      }
+
+      function openModal(index, triggerEl) {
+        lastTrigger = triggerEl || null;
+        renderFeature(index);
+        modal.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+        closeBtn.focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove("is-open");
+        document.body.style.overflow = "";
+        if (lastTrigger) {
+          lastTrigger.focus();
+        }
+      }
+
+      document.querySelectorAll(".feature-card[data-feature]").forEach(function (card) {
+        card.addEventListener("click", function () {
+          const idx = parseInt(card.getAttribute("data-feature"), 10);
+          openModal(idx, card);
+        });
+        card.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            const idx = parseInt(card.getAttribute("data-feature"), 10);
+            openModal(idx, card);
+          }
+        });
+      });
+
+      closeBtn.addEventListener("click", closeModal);
+      prevBtn.addEventListener("click", function () { renderFeature(currentIndex - 1); });
+      nextBtn.addEventListener("click", function () { renderFeature(currentIndex + 1); });
+
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (!modal.classList.contains("is-open")) return;
+        if (e.key === "Escape") closeModal();
+        if (e.key === "ArrowLeft") renderFeature(currentIndex - 1);
+        if (e.key === "ArrowRight") renderFeature(currentIndex + 1);
+      });
+
+      document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const theme = btn.getAttribute("data-set-theme");
+          document.documentElement.setAttribute("data-theme", theme);
+          document.querySelectorAll("[data-set-theme]").forEach(function (b) {
+            b.classList.toggle("is-active", b === btn);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
